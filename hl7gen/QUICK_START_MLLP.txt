@@ -1,0 +1,258 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                 HL7 TEST GENERATOR - MLLP QUICK START                    ║
+║                    Direct TCP/IP HL7 Message Sending                     ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 1. START A TEST SERVER                                                  │
+└──────────────────────────────────────────────────────────────────────────┘
+
+   Option A: Use Included Python Server (Easiest)
+
+   $ python3 test_mllp_server.py 2575
+
+   ✅ No installation required
+   ✅ Shows all received messages
+   ✅ Sends ACKs automatically
+
+
+   Option B: Use HAPI Test Panel (Most Features)
+
+   1. Download: https://hapifhir.github.io/hapi-hl7v2/hapi-testpanel/
+   2. Launch → "Receiving Connections" tab
+   3. Start listener on port 2575
+
+   ✅ Full HL7 validation
+   ✅ Message inspection tools
+   ✅ Professional testing tool
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 2. RUN THE HL7 GENERATOR                                                │
+└──────────────────────────────────────────────────────────────────────────┘
+
+   $ cd /home/amanda/HL7/hl7gen
+   $ ./run.sh
+
+   Or build first if needed:
+
+   $ mvn clean package
+   $ ./run.sh
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 3. GENERATE MESSAGES                                                     │
+└──────────────────────────────────────────────────────────────────────────┘
+
+   In the UI (left panel):
+
+   ✓ Configure facility settings
+   ✓ Set scenario count (e.g., 10)
+   ✓ Adjust scenario mix sliders
+   ✓ Click "▶ Generate" button
+
+   → Wait for completion
+   → Review messages in "Scenarios & Messages" tab
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 4. CONFIGURE MLLP CONNECTION                                            │
+└──────────────────────────────────────────────────────────────────────────┘
+
+   Scroll down in left panel to "MLLP SENDER" section:
+
+   MLLP Host:  localhost        (or IP address like 192.168.1.100)
+   MLLP Port:  2575             (or your server's port)
+
+   Common Ports:
+   ├─ 2575 (Standard HL7)
+   ├─ 2576
+   ├─ 6661 (Mirth Connect)
+   └─ 6662
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 5. SEND MESSAGES                                                         │
+└──────────────────────────────────────────────────────────────────────────┘
+
+   Bottom toolbar:
+
+   1. Click "⬆ Send via MLLP" button
+   2. Review confirmation dialog
+   3. Click "OK"
+   4. Watch progress bar
+   5. See success/failure dialog
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ 6. VERIFY RESULTS                                                        │
+└──────────────────────────────────────────────────────────────────────────┘
+
+   In the test server terminal:
+
+   ✅ You should see received messages
+   ✅ ACKs automatically sent back
+   ✅ Message count increments
+
+   In the HL7 Generator:
+
+   ✅ Success dialog appears
+   ✅ Status shows "Successfully sent X messages"
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         COMPLETE EXAMPLE                                 ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Terminal 1:                           Terminal 2:
+┌─────────────────────────┐          ┌──────────────────────────┐
+│ $ python3 \             │          │ $ ./run.sh               │
+│   test_mllp_server.py \ │          │                          │
+│   2575                  │          │ (GUI opens)              │
+│                         │          │                          │
+│ Server listening...     │          │ 1. Generate 10 scenarios │
+│                         │          │ 2. MLLP: localhost:2575  │
+│ Connection from         │          │ 3. Click "Send via MLLP" │
+│ 127.0.0.1               │          │ 4. Confirm               │
+│                         │          │ 5. Progress: 60/60 ✅    │
+│ 📨 Msg #1: ADT^A04      │          │ 6. Success dialog shown  │
+│ 📨 Msg #2: ADT^A01      │          │                          │
+│ ...                     │          └──────────────────────────┘
+│ 📨 Msg #60: DFT^P03     │
+│                         │
+│ Total: 60 messages ✅   │
+└─────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                          TROUBLESHOOTING                                 ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Problem: "Cannot connect to localhost:2575"
+
+  ❌ Server not running
+     → Start test server first
+     → Check: nc -zv localhost 2575
+
+  ❌ Wrong port
+     → Verify port number matches server
+
+  ❌ Firewall blocking
+     → Check: sudo ufw status
+     → Allow port: sudo ufw allow 2575
+
+
+Problem: "Connection timeout"
+
+  ❌ Network issue
+     → Test: ping hostname
+     → Try: telnet hostname port
+
+  ❌ Server slow to respond
+     → Check server logs
+     → Try fewer messages
+
+
+Problem: "Partial success - X messages failed"
+
+  ❌ Network instability
+     → Review error list in dialog
+     → Check server capacity
+
+  ❌ Server disconnecting
+     → Check server configuration
+     → Review server logs
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         TESTING CHECKLIST                                ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Before sending messages:
+
+  ☐ Test server is running and listening
+  ☐ Port is correct (default: 2575)
+  ☐ Host is correct (localhost for local testing)
+  ☐ Messages have been generated
+  ☐ Firewall allows the port (if applicable)
+
+After sending:
+
+  ☐ All messages received by server
+  ☐ ACKs sent back successfully
+  ☐ No error messages in logs
+  ☐ Success dialog appeared in UI
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         NETWORK TESTING                                  ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Test if port is open:
+  $ nc -zv localhost 2575
+
+Test TCP connection:
+  $ telnet localhost 2575
+
+Capture MLLP traffic:
+  $ sudo tcpdump -i any -A 'port 2575'
+
+Simple TCP listener:
+  $ nc -l 2575
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         CONFIGURATION TIPS                               ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Local Testing:
+  Host: localhost
+  Port: 2575
+
+Same Network:
+  Host: 192.168.1.100 (actual IP of server)
+  Port: 2575
+
+Remote Server:
+  Host: hl7server.hospital.org
+  Port: 6661
+
+Docker Container:
+  Host: localhost (if port forwarded)
+  Port: 2575 (mapped port)
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                            RESOURCES                                     ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+📄 Full Documentation:
+   ├─ README_MLLP.md          ← Start here
+   ├─ MLLP_SENDER_GUIDE.md    ← Complete user guide
+   └─ MLLP_ARCHITECTURE.md    ← Technical details
+
+🔧 Test Tools:
+   ├─ test_mllp_server.py     ← Included Python server
+   ├─ HAPI Test Panel         ← Professional HL7 tool
+   └─ nc (netcat)             ← Basic TCP testing
+
+📚 Learn More:
+   ├─ HL7 v2.x Standard: http://www.hl7.org
+   ├─ MLLP Specification: HL7 v2 Appendix C
+   └─ HAPI FHIR: https://hapifhir.github.io
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         FEATURE SUMMARY                                  ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+✅ Direct TCP/IP transmission
+✅ Standard MLLP protocol
+✅ ACK message reception
+✅ Connection testing
+✅ Real-time progress tracking
+✅ Batch message sending
+✅ Comprehensive error handling
+✅ User-friendly interface
+✅ Complete documentation
+✅ Test server included
+
+💡 Future enhancements:
+   • TLS/SSL encryption
+   • Multi-threaded sending
+   • ACK validation
+   • Retry logic
+
+═══════════════════════════════════════════════════════════════════════════
+
+Version: 1.0.0  |  Build: ✅ Success  |  Status: 🚀 Ready for Use
+
+═══════════════════════════════════════════════════════════════════════════
